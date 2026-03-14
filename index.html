@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="بطل النحو">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#2b5a8c">
+    
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23ff8c42'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='Arial'>📚</text></svg>">
+    
+    <title>📚 بطل النحو - تحدى نفسك</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #2b5a8c 0%, #1e3e64 100%);
+            width: 100vw;
+            height: 100vh;
+            height: -webkit-fill-available;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 8px;
+            overflow: hidden;
+            position: fixed;
+        }
+
+        .game-container {
+            width: 100%;
+            height: 100%;
+            max-width: 450px;
+            max-height: 850px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            border-radius: 35px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 0 0 0 4px #f9d56e inset;
+            padding: 15px 12px;
+            border: 5px solid #ffb347;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            background: #ff8c42;
+            padding: 8px 5px;
+            border-radius: 40px;
+            margin-top: -28px;
+            margin-bottom: 3px;
+            font-size: clamp(1.3rem, 5vw, 1.8rem);
+            text-shadow: 2px 2px 0 #b45f2b;
+            box-shadow: 0 5px 0 #b45f2b;
+            flex-shrink: 0;
+            line-height: 1.2;
+        }
+
+        .score-panel {
+            display: flex;
+            justify-content: space-between;
+            background: #e6f0fa;
+            padding: 8px 12px;
+            border-radius: 40px;
+            border: 2px solid #3a6b9b;
+            font-weight: bold;
+            font-size: clamp(0.9rem, 3.5vw, 1.2rem);
+            color: #1d3557;
+            flex-shrink: 0;
+        }
+
+        .score-panel span {
+            background: #1d3557;
+            color: #f9d56e;
+            padding: 4px 12px;
+            border-radius: 30px;
+            border: 2px solid #ffb347;
+        }
+
+        .sound-toggle {
+            display: flex;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        
+        .sound-toggle button {
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            border-bottom: 3px solid #2c3e5c;
+            padding: 5px 15px;
+            border-radius: 40px;
+            font-size: clamp(0.85rem, 3.5vw, 1.1rem);
+            font-weight: bold;
+            cursor: pointer;
+            width: 60%;
+            max-width: 180px;
+        }
+
+        .question-box {
+            background: #ffddb0;
+            padding: 10px 8px;
+            border-radius: 25px;
+            border: 3px solid #c57c3e;
+            box-shadow: 0 4px 0 #9b5a2b;
+            flex-shrink: 0;
+        }
+
+        .question-text {
+            font-size: clamp(0.95rem, 3.8vw, 1.2rem);
+            color: #3b2a1d;
+            line-height: 1.4;
+            text-align: center;
+            font-weight: 600;
+            max-height: 85px;
+            overflow-y: auto;
+            padding: 0 3px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 7px;
+            flex: 1;
+            min-height: 0;
+            margin: 4px 0;
+        }
+
+        .option-btn {
+            background: #f1d38b;
+            border: 3px solid #aa6f3c;
+            color: #3b2210;
+            font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+            font-weight: bold;
+            padding: 8px 5px;
+            border-radius: 35px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #7b4d27;
+            text-align: center;
+            width: 100%;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+            word-break: break-word;
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #7b4d27;
+        }
+
+        .option-btn.selected-correct {
+            background: #8bc34a;
+            border-color: #3f7e2a;
+            color: #1f3d12;
+            box-shadow: 0 3px 0 #2b5e1a;
+        }
+
+        .option-btn.selected-wrong {
+            background: #e66a6a;
+            border-color: #a13d3d;
+            color: #3d0f0f;
+            box-shadow: 0 3px 0 #701c1c;
+        }
+
+        .next-btn {
+            width: 100%;
+            background: #59c3c3;
+            border: none;
+            border-bottom: 4px solid #1e7a7a;
+            color: white;
+            font-size: clamp(1.2rem, 5vw, 1.5rem);
+            padding: 7px 10px;
+            border-radius: 45px;
+            font-weight: bold;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .next-btn:active {
+            border-bottom-width: 1px;
+            transform: translateY(3px);
+        }
+
+        .message-area {
+            text-align: center;
+            min-height: 32px;
+            font-size: clamp(0.95rem, 3.8vw, 1.2rem);
+            color: #ffecaa;
+            text-shadow: 1px 1px 0 #ab5f2f;
+            font-weight: bold;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .restart-btn {
+            background: #f4a261;
+            border: none;
+            border-bottom: 3px solid #a75d27;
+            color: #2d1506;
+            font-size: clamp(1rem, 4.2vw, 1.3rem);
+            padding: 6px 12px;
+            border-radius: 45px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        /* توقيع جديد بتدرجات النيلي والأصفر */
+        footer {
+            text-align: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #0f2b4d, #1e4b6e, #2b5a8c);
+            border: 2px solid #f9d56e;
+            box-shadow: 0 4px 0 #b8872e, 0 0 15px rgba(249, 213, 110, 0.5);
+        }
+        
+        .designer-names {
+            display: block;
+            font-size: clamp(0.85rem, 3.5vw, 1.1rem);
+            font-weight: bold;
+            background: linear-gradient(145deg, #fff9e6, #ffecaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 5px #f9d56e, 0 0 10px #4a90e2;
+            letter-spacing: 0.5px;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+        
+        .designer-names span {
+            display: inline-block;
+            background: rgba(249, 213, 110, 0.2);
+            padding: 2px 8px;
+            border-radius: 30px;
+            margin: 0 2px;
+            -webkit-text-fill-color: #ffecaa;
+            text-shadow: 0 0 8px #f9d56e;
+        }
+
+        @media (max-height: 650px) {
+            .game-container { padding: 8px; }
+            .option-btn { min-height: 42px; padding: 4px; }
+            h1 { padding: 4px; margin-top: -25px; font-size: 1.3rem; }
+            .question-box { padding: 6px; }
+            footer { padding: 4px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <h1>📚 بطل النحو 📚</h1>
+
+        <div class="score-panel">
+            <div>⭐ نتيجتك: <span id="currentScore">0</span></div>
+            <div>🏆 القياس: <span id="highScore">0</span></div>
+        </div>
+
+        <div class="sound-toggle">
+            <button id="toggleSoundBtn">🔊 الصوت: مفعل</button>
+        </div>
+
+        <div class="question-box">
+            <div class="question-text" id="questionText">اضغط للبدء</div>
+        </div>
+
+        <div class="options-grid" id="optionsContainer"></div>
+
+        <button class="next-btn" id="nextBtn" disabled>⏪ التالي</button>
+
+        <div class="message-area" id="messageArea"></div>
+
+        <button class="restart-btn" id="restartBtn">🔄 لعبة جديدة</button>
+        
+        <!-- توقيع معدل بتدرجات النيلي والأصفر -->
+        <footer>
+            <div class="designer-names">
+                <span>المهندس علي عبد السادة</span> 
+                <span>&</span> 
+                <span>الأستاذة مروة رفعت</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // الأسئلة مع الإجابات الصحيحة حسب ما ورد
+            const questions = [
+                {
+                    text: "س1: إعراب كلمة (الدراهم) في قول الشاعر:\nنثرتُهم فوقَ الأُحيدب كلّهُ\nكما نُثِرَتْ فوق العروس الدراهمُ",
+                    options: ["أ) فاعل", "ب) نائب فاعل", "ج) مبتدأ مؤخر"],
+                    correct: 1 // ب) نائب فاعل
+                },
+                {
+                    text: "س2: قال تعالى:\n(ولا تَهِنُوا ولا تحزنوا وأنتم الأعلون إنْ كنتُم مؤمنين)\nاسم كان هو:",
+                    options: ["أ) مؤمنين", "ب) ضمير مستتر", "ج) التاء"],
+                    correct: 2 // ج) التاء
+                },
+                {
+                    text: "س3: في البيت:\nلقد كنتُ أسعى في هواك وأبتغي\nرضاك وأرجو منك ما لستُ\nما إعراب (رضاك)؟",
+                    options: ["أ) مفعول به", "ب) فاعل", "ج) خبر"],
+                    correct: 0 // أ) مفعول به
+                },
+                {
+                    text: "س4: (إنّكم مهندسون ماهرون)\nإذا وضعنا (كان) بدل (إنَّ) تصبح الجملة:",
+                    options: ["أ) كنتم مهندسين ماهرين", "ب) كنتم مهندسون ماهرون", "ج) كانوا مهندسين ماهرين"],
+                    correct: 0 // أ) كنتم مهندسين ماهرين
+                },
+                {
+                    text: "س5: إحدى هذه الجمل صحيحة:",
+                    options: ["أ) ليس المتعلمين كالجهلة", "ب) ليس المتعلمين كالجاهلون", "ج) ليس المتعلمون كالجهلة"],
+                    correct: 2 // ج) ليس المتعلمون كالجهلة
+                },
+                {
+                    text: "س6: (أهلُ العراقِ جميعاً يعملون بجد ونشاط من أجل وطنهم)\nإذا علمت أن أهل مبتدأ، فما الخبر؟",
+                    options: ["أ) يعملون", "ب) جميعاً", "ج) العراق"],
+                    correct: 0 // أ) يعملون
+                },
+                {
+                    text: "س7: نقول:\nزارني صديقٌ ........",
+                    options: ["أ) مخلصاً", "ب) مخلصٌ", "ج) مخلصٍ"],
+                    correct: 1 // ب) مخلصٌ
+                },
+                {
+                    text: "س8: في قول الشاعر:\nنفى النومَ عن عيني خيالُ مسلمٍ\nتأوّبَ عن أسماءَ والركبُ نُوّمُ\nإعراب (نُوّمُ) هو:",
+                    options: ["أ) خبر", "ب) فاعل", "ج) مبتدأ"],
+                    correct: 0 // أ) خبر
+                },
+                {
+                    text: "س9: كن بلسماً إن صار دهرك أرقما\nاسم كان هو:",
+                    options: ["أ) ضمير مستتر تقديره (هو)", "ب) ضمير مستتر تقديره (أنت)", "ج) بلسماً"],
+                    correct: 1 // ب) ضمير مستتر تقديره (أنت)
+                },
+                {
+                    text: "س10: (يسرُ أخاك تفهمُك)\nابنِ الجملة للمجهول:",
+                    options: ["أ) يُسرّ تفهمك", "ب) نُسرّ أخاك", "ج) يُسرُ أخوكَ"],
+                    correct: 2 // ج) يُسرُ أخوكَ
+                },
+                {
+                    text: "س11: إنَّ في مكتبتي ........",
+                    options: ["أ) كتاباً جميلاً", "ب) كتاباً جميلا", "ج) كتاب جميلاً"],
+                    correct: 0 // أ) كتاباً جميلاً
+                },
+                {
+                    text: "س12: لا ........ واجبكم",
+                    options: ["أ) تهملوا", "ب) تهملون", "ج) تهملان"],
+                    correct: 0 // أ) تهملوا
+                },
+                {
+                    text: "س13: وكلُّ شجاعةٍ في المرء تغني\nإذا كانت كل مبتدأ، فما الخبر؟",
+                    options: ["أ) في المرء", "ب) شجاعة", "ج) تغني"],
+                    correct: 2 // ج) تغني
+                },
+                {
+                    text: "س14: قال تعالى:\n(كنتُم خيرَ أمةٍ أخرجت للناس)\nاسم كان هو:",
+                    options: ["أ) خير", "ب) أمة", "ج) الضمير المتصل (التاء)"],
+                    correct: 2 // ج) الضمير المتصل (التاء)
+                },
+                {
+                    text: "س15: رزقنا الله رزقاً واسعاً\nالفاعل هو:",
+                    options: ["أ) الله", "ب) الضمير (نا)", "ج) رزقاً"],
+                    correct: 0 // أ) الله
+                },
+                {
+                    text: "س16: قال تعالى:\n(إنَّا نحنُ نزَّلنا عليك القرآنَ تنزيلاً)\nاسم وخبر إنَّ هما:",
+                    options: ["أ) اسمها مستتر وخبرها نزلنا", "ب) اسمها (إنا) وخبرها نزلنا", "ج) اسمها (نحن) وخبرها نزلنا"],
+                    correct: 2 // ج) اسمها (نحن) وخبرها (نزلنا)
+                }
+            ];
+
+            // متغيرات اللعبة
+            let currentQuestionIndex = 0;
+            let score = 0;
+            let highScore = localStorage.getItem('arabicGameHighScore') ? parseInt(localStorage.getItem('arabicGameHighScore')) : 0;
+            let answered = false;
+            let celebrationThresholdPassed = false;
+            let soundEnabled = true;
+
+            // عناصر DOM
+            const currentScoreSpan = document.getElementById('currentScore');
+            const highScoreSpan = document.getElementById('highScore');
+            const questionText = document.getElementById('questionText');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const nextBtn = document.getElementById('nextBtn');
+            const messageArea = document.getElementById('messageArea');
+            const restartBtn = document.getElementById('restartBtn');
+            const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+
+            highScoreSpan.textContent = highScore;
+
+            // دالة الصوت
+            function playSound(type) {
+                if (!soundEnabled) return;
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    if (type === 'correct') {
+                        const now = audioContext.currentTime;
+                        const osc = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = 523.25;
+                        gainNode.gain.setValueAtTime(0, now);
+                        gainNode.gain.linearRampToValueAtTime(0.2, now + 0.05);
+                        gainNode.gain.linearRampToValueAtTime(0, now + 0.25);
+                        osc.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.25);
+                    } else {
+                        const now = audioContext.currentTime;
+                        const osc = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.value = 220;
+                        gainNode.gain.setValueAtTime(0.15, now);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                        osc.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.15);
+                    }
+                    if (audioContext.state === 'suspended') audioContext.resume();
+                } catch (e) {}
+            }
+
+            function updateScoreDisplay() {
+                currentScoreSpan.textContent = score;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('arabicGameHighScore', highScore);
+                    highScoreSpan.textContent = highScore;
+                }
+            }
+
+            function checkAndCelebrateThreshold() {
+                if (score >= 5 && !celebrationThresholdPassed) {
+                    celebrationThresholdPassed = true;
+                    messageArea.innerHTML = '🎉 5 نقاط! مبروك أنت نجم النحو 🎉';
+                    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                } else if (score >= 10 && score < 15) {
+                    messageArea.innerHTML = '🌟 10 نقاط! أنت بطل حقيقي 🌟';
+                    confetti({ particleCount: 180, spread: 100, origin: { y: 0.5 } });
+                } else if (score === 15 || score === 16) {
+                    messageArea.innerHTML = '🏆 إتقان تام! أنت الأول في النحو 🏆';
+                    confetti({ particleCount: 250, spread: 120, origin: { y: 0.5 } });
+                }
+            }
+
+            function renderQuestion() {
+                answered = false;
+                const q = questions[currentQuestionIndex];
+                questionText.textContent = q.text;
+                optionsContainer.innerHTML = '';
+
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => {
+                        if (answered) return;
+                        const isCorrect = (index === q.correct);
+                        document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+                        
+                        document.querySelectorAll('.option-btn').forEach((b, idx) => {
+                            if (idx === q.correct) b.classList.add('selected-correct');
+                            else if (idx === index && !isCorrect) b.classList.add('selected-wrong');
+                        });
+
+                        if (isCorrect) {
+                            score++;
+                            updateScoreDisplay();
+                            playSound('correct');
+                            confetti({ particleCount: 50, spread: 50, origin: { y: 0.7 } });
+                            messageArea.innerHTML = '✅ إجابة صحيحة! ✅';
+                        } else {
+                            playSound('wrong');
+                            messageArea.innerHTML = `❌ خطأ. الإجابة الصحيحة: ${q.options[q.correct]} ❌`;
+                        }
+
+                        answered = true;
+                        nextBtn.disabled = false;
+                        if (isCorrect) checkAndCelebrateThreshold();
+                    };
+                    optionsContainer.appendChild(btn);
+                });
+                nextBtn.disabled = true;
+                messageArea.innerHTML = '';
+            }
+
+            function goToNextQuestion() {
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    questionText.textContent = "🎯 تهانينا! أكملت جميع الأسئلة 🎯";
+                    optionsContainer.innerHTML = '';
+                    nextBtn.disabled = true;
+                    messageArea.innerHTML = `🥳 نتيجتك النهائية: ${score} من ${questions.length} 🥳`;
+                    playSound('correct');
+                    confetti({ particleCount: 200, spread: 120, origin: { y: 0.5 } });
+                }
+            }
+
+            function restartGame() {
+                currentQuestionIndex = 0;
+                score = 0;
+                answered = false;
+                celebrationThresholdPassed = false;
+                updateScoreDisplay();
+                renderQuestion();
+                messageArea.innerHTML = 'ابدأ اللعب واختر الإجابة';
+            }
+
+            function toggleSound() {
+                soundEnabled = !soundEnabled;
+                toggleSoundBtn.textContent = soundEnabled ? '🔊 الصوت: مفعل' : '🔇 الصوت: متوقف';
+                if (soundEnabled) playSound('correct');
+            }
+
+            // منع التمرير
+            document.body.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+            }, { passive: false });
+
+            renderQuestion();
+            nextBtn.onclick = goToNextQuestion;
+            restartBtn.onclick = restartGame;
+            toggleSoundBtn.onclick = toggleSound;
+        })();
+    </script>
+</body>
+</html>
